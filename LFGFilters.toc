@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: LFG Filters
+## Notes: Filters the players in the Looking For Group browser by role and class.
+## Version: 1.0.0
+## SavedVariables: LFGFiltersDB
+
+LFGFilters.lua
