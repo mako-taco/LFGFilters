@@ -4,5 +4,6 @@
 ## Version: 1.0.0
 ## SavedVariables: LFGFiltersDB
 ## X-Curse-Project-ID: 1914775
+## X-Wago-ID: QN5B2X6B
 
 LFGFilters.lua
