@@ -10,6 +10,10 @@
 -- Blizzard's search and its results are never changed: after Blizzard fills the
 -- list, it is filled again with the results that pass. With no filter set, the
 -- list is left alone.
+--
+-- During battlegrounds and some fights the game hides listings from addons, so
+-- nothing can be filtered. The bar then says "Paused", and the picks apply again
+-- as soon as the listings can be read.
 
 local ADDON_NAME = ...
 
@@ -22,13 +26,14 @@ local ROLES = {
 
 local db
 local browse                 -- LFGBrowseFrame
-local bar, countText, emptyText, clearButton, groupsCheck
+local bar, countText, emptyText, clearButton, groupsCheck, pausedArea
+local PAUSED_TEXT = "The game hides listings from addons during battlegrounds and some fights, so every result is shown. Your picks apply again afterwards."
 local iconButtons = {}
 
 -------------------------------------------------------------------------------
 --  Which results pass
 -------------------------------------------------------------------------------
--- The game can hide listing data from addons (during some fights and matches).
+-- The game can hide listing data from addons (see the top of this file).
 -- True when this table and everything directly in it can be read.
 local function IsReadable(t)
     if type(t) ~= "table" or issecretvalue(t) then return false end
@@ -132,13 +137,20 @@ end
 local function Refresh(fromClick)
     countText:SetText("")
     emptyText:Hide()
+    pausedArea:Hide()
     if browse.searching or browse.searchFailed or browse.totalResults == 0 then return end
 
     local filtering = IsFiltering()
     if not filtering and not fromClick then return end
 
     local shown, total = CollectResults()
-    if not shown then return end
+    if not shown then
+        if filtering then
+            countText:SetText("|cffff9933Paused|r")
+            pausedArea:Show()
+        end
+        return
+    end
     FillList(shown)
     if filtering then
         countText:SetFormattedText("%d / %d", #shown, total)
@@ -195,7 +207,8 @@ local function AddIcon(x, picks, key, name, atlas)
         FiltersChanged()
     end)
     button:SetScript("OnEnter", function(self)
-        ShowTooltip(self, name, "Click to filter players. You can pick more than one.")
+        ShowTooltip(self, name, pausedArea:IsShown() and PAUSED_TEXT
+            or "Click to filter players. You can pick more than one.")
     end)
     button:SetScript("OnLeave", GameTooltip_Hide)
     iconButtons[#iconButtons + 1] = button
@@ -255,6 +268,24 @@ local function CreateBar()
 
     countText = bar:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     countText:SetPoint("RIGHT", clearButton, "LEFT", -4, 0)
+
+    -- Shown over the word "Paused": explains it, and waits for the game to
+    -- stop hiding listings. The timer lets the game finish first.
+    pausedArea = CreateFrame("Frame", nil, bar)
+    pausedArea:SetAllPoints(countText)
+    pausedArea:EnableMouse(true)
+    pausedArea:Hide()
+    pausedArea:SetScript("OnEnter", function(self)
+        ShowTooltip(self, "Filters paused", PAUSED_TEXT)
+    end)
+    pausedArea:SetScript("OnLeave", GameTooltip_Hide)
+    pausedArea:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+    pausedArea:SetScript("OnEvent", function(self, _, _, state)
+        if state ~= Enum.AddOnRestrictionState.Inactive then return end
+        C_Timer.After(0, function()
+            if self:IsVisible() then Refresh(true) end
+        end)
+    end)
 
     emptyText = bar:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     emptyText:SetPoint("TOP", bar, "BOTTOM", 0, -40)

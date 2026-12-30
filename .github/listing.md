@@ -19,6 +19,6 @@ Your picks are saved between sessions, and your own listing always shows.
 
 - Role and class filters apply to players listed on their own, not to groups.
 - The filters stay hidden while EllesmereUI's Group Finder module is on, because it replaces the results list.
-- The game can hide listing details from addons, for example during some fights. New results show unfiltered when that happens.
+- The game hides listing details from addons during battlegrounds and some fights. The bar says "Paused" and every result is shown until that ends.
 
 Source and bug reports: https://github.com/mako-taco/LFGFilters

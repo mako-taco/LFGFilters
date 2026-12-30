@@ -20,4 +20,4 @@ Download this repository and put its files in a folder named `LFGFilters` inside
 ## Limits
 
 - The filters stay hidden while EllesmereUI's Group Finder module is on, because it replaces the results list.
-- The game can hide listing details from addons, for example during some fights. New results show unfiltered when that happens.
+- The game hides listing details from addons during battlegrounds and some fights. The bar says "Paused" and every result is shown until that ends.

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: LFG Filters
 ## Notes: Filters the players in the Looking For Group browser by role and class.
-## Version: 1.0.0
+## Version: 1.0.1
 ## SavedVariables: LFGFiltersDB
 ## X-Curse-Project-ID: 1914775
 ## X-Wago-ID: QN5B2X6B
